@@ -2,6 +2,7 @@ import type { Config } from 'jest';
 
 // Modules held to the coverage threshold. A module is added in the same change that adds its tests.
 const COVERED_MODULES = [
+  'src/common/health/health-server.ts',
   'src/app.ts',
   'src/config/app.config.ts',
   'src/config/bull.config.ts',

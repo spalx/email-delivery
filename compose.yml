@@ -5,13 +5,28 @@ services:
       context: .
       target: production
     depends_on:
-      - email-delivery-bull-db
+      email-delivery-bull-db:
+        condition: service_healthy
     environment:
       - NODE_ENV=production
     env_file:
       - .env
     networks:
       - email-delivery-network
+    healthcheck:
+      # Answers once the service has finished starting. The port is the service's HEALTH_PORT.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3990/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
     restart: unless-stopped
 
   email-delivery-bull-db:
@@ -31,6 +46,14 @@ services:
       - email-delivery-bull-db-data:/data
     networks:
       - email-delivery-network
+    healthcheck:
+      # A Redis still loading its data answers with an error and exit status 0, so the reply is checked.
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
     restart: unless-stopped
 
 networks:

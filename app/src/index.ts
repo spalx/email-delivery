@@ -3,6 +3,7 @@ import { appService } from '@spalx/app-life-cycle-pkg';
 
 import app from './app';
 import { assertProvidersAllowed } from './common/env';
+import { startHealthServer } from './common/health/health-server';
 
 async function startServer(): Promise<void> {
   try {
@@ -12,6 +13,7 @@ async function startServer(): Promise<void> {
     assertProvidersAllowed();
 
     await appService.run(app);
+    await startHealthServer();
 
     logger.info('email-delivery service running');
   } catch (error) {
