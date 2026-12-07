@@ -19,6 +19,9 @@ const appConfig: IAppConfig = {
   transport: {
     for_broadcast: process.env.TRANSPORT_FOR_BROADCAST || 'Kafka',
   },
+  kafka: {
+    password: process.env.KAFKA_PASSWORD || '',
+  },
 };
 
 export default Object.freeze(appConfig);

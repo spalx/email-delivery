@@ -17,4 +17,8 @@ export interface IAppConfig {
   transport: {
     for_broadcast: string;
   };
+  kafka: {
+    // Kafka signs this service in with it; must equal its password in Kafka's client list.
+    password: string;
+  };
 }

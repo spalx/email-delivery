@@ -104,7 +104,11 @@ async function startFakeService() {
     started.push(server);
   }
 
-  const caller = new loaded.adapters.HTTPTransportAdapter();
+  // The service trusts the test key as api-gateway's, the only caller it accepts.
+  const caller = new loaded.adapters.HTTPTransportAdapter(0, {
+    serviceName: 'api-gateway',
+    privateKey: process.env.TRANSPORT_PRIVATE_KEY ?? '',
+  });
   const send = (data: SendEmailDTO): Promise<CorrelatedMessage> =>
     caller.send(
       loaded.transport.CorrelatedMessage.create(

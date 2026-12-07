@@ -9,6 +9,8 @@ import SendEmailCommand from '@/commands/email/send-email.command';
 import emailOpWorker from '@/queues/workers/email-op.worker';
 import emailOpQueue from '@/queues/queues/email-op.queue';
 import appConfig from '@/config/app.config';
+import { ACTION_CALLERS, transportSigningOptions } from '@/config/transport.config';
+import { kafkaAdapterOptions } from '@/config/kafka.config';
 import { logger } from '@spalx/common-loggers-pkg';
 import { isFakeProviders } from '@/common/env';
 import { FakeProvidersServer } from '@/fake-providers/fake-providers.server';
@@ -23,19 +25,26 @@ class App implements IAppPkg {
   private workers = [emailOpWorker];
 
   constructor() {
-    this.httpTransportAdapter = new HTTPTransportAdapter(appConfig.app.port);
-    this.kafkaTransportAdapter = new KafkaTransportAdapter(SERVICE_NAME);
+    this.httpTransportAdapter = new HTTPTransportAdapter(appConfig.app.port, transportSigningOptions(SERVICE_NAME));
+    this.kafkaTransportAdapter = new KafkaTransportAdapter(
+      SERVICE_NAME,
+      kafkaAdapterOptions(SERVICE_NAME, appConfig.kafka.password)
+    );
 
     transportService.registerTransport(TransportAdapterName.HTTP, this.httpTransportAdapter);
     transportService.registerTransport(TransportAdapterName.Kafka, this.kafkaTransportAdapter);
 
     // Consume via HTTP
-    transportService.setActionHandler(EmailDeliveryAction.SendEmail, async (req: CorrelatedMessage) => {
-      const sendEmailCommand = new SendEmailCommand();
-      await sendEmailCommand.execute(req as CorrelatedMessage<SendEmailDTO>);
+    transportService.setActionHandler(
+      EmailDeliveryAction.SendEmail,
+      async (req: CorrelatedMessage) => {
+        const sendEmailCommand = new SendEmailCommand();
+        await sendEmailCommand.execute(req as CorrelatedMessage<SendEmailDTO>);
 
-      return {};
-    });
+        return {};
+      },
+      ACTION_CALLERS
+    );
 
     // Broadcast via Kafka
     transportService.setActionsToBroadcast([EmailDeliveryAction.DidSendEmail]);

@@ -11,6 +11,7 @@ const CONFIG_VARIABLES = [
   'MAILGUN_USERNAME',
   'MAILGUN_URL',
   'TRANSPORT_FOR_BROADCAST',
+  'KAFKA_PASSWORD',
 ] as const;
 
 type ConfigEnv = Partial<Record<(typeof CONFIG_VARIABLES)[number], string>>;
@@ -57,6 +58,7 @@ describe('appConfig', () => {
         MAILGUN_USERNAME: 'api',
         MAILGUN_URL: 'https://mailgun.invalid/v3/example.test',
         TRANSPORT_FOR_BROADCAST: 'HTTP',
+        KAFKA_PASSWORD: 'kafka-secret-1',
       };
 
       // Act
@@ -68,6 +70,7 @@ describe('appConfig', () => {
         bullDb: { host: 'mailer-bull-db', port: 6380 },
         mailgun: { key: 'key-123', username: 'api', url: 'https://mailgun.invalid/v3/example.test' },
         transport: { for_broadcast: 'HTTP' },
+        kafka: { password: 'kafka-secret-1' },
       });
     });
   });
@@ -80,6 +83,7 @@ describe('appConfig', () => {
       expect(config.app.providers).toBe('');
       expect(config.bullDb.host).toBe('email-delivery-bull-db');
       expect(config.transport.for_broadcast).toBe('Kafka');
+      expect(config.kafka.password).toBe('');
       expect(config.mailgun).toEqual({ key: '', username: '', url: '' });
     });
 
