@@ -1,4 +1,5 @@
 import { JobsOptions, Queue, QueueOptions, RepeatOptions } from 'bullmq';
+import { observeQueue, observeRedis } from '@spalx/telemetry-pkg';
 import bullDbConnection from '@/config/bull.config';
 
 export abstract class BaseQueue {
@@ -12,7 +13,7 @@ export abstract class BaseQueue {
   public initialize(): void {
     if (this._queue) return;
 
-    this._queue = new Queue(this.queueName, {
+    const queue = new Queue(this.queueName, {
       connection: bullDbConnection,
       defaultJobOptions: {
         removeOnComplete: true,
@@ -20,6 +21,9 @@ export abstract class BaseQueue {
       },
       ...this.customOptions,
     });
+    this._queue = queue;
+    observeQueue(queue);
+    observeRedis('bull', () => queue.getBackend().client);
   }
 
   public get queue(): Queue {

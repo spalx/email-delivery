@@ -17,13 +17,15 @@
     "format": "prettier --write 'src/**/*.{ts,tsx,json,md}'"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
     "@spalx/app-life-cycle-pkg": "^1.1.0",
     "@spalx/common-loggers-pkg": "1.0.5",
     "@spalx/email-delivery-pkg": "2.2.1",
-    "@spalx/http-transport-adapter": "1.1.0",
-    "@spalx/kafka-transport-adapter": "1.2.1",
+    "@spalx/http-transport-adapter": "1.4.0",
+    "@spalx/kafka-transport-adapter": "1.3.0",
     "@spalx/service-discovery-pkg": "^1.0.9",
-    "@spalx/transport-pkg": "^1.4.0",
+    "@spalx/telemetry-pkg": "1.4.0",
+    "@spalx/transport-pkg": "^1.5.0",
     "bullmq": "^6.7.3",
     "ioredis": "^5.10.1",
     "zod": "^4.6.5"

@@ -6,6 +6,7 @@ export class Queue {
   static readonly instances: Queue[] = [];
 
   add = jest.fn().mockResolvedValue({});
+  getBackend = jest.fn(() => ({ client: Promise.resolve('redis-client') }));
   upsertJobScheduler = jest.fn().mockResolvedValue({});
 
   constructor(

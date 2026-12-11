@@ -1,8 +1,11 @@
 import { Job, WorkerOptions } from 'bullmq';
 import { logger } from '@spalx/common-loggers-pkg';
+import { observeWorker } from '@spalx/telemetry-pkg';
 
 import { Worker as FakeWorker } from '../../../test/mocks/bullmq';
 import { BaseWorker } from './base.worker';
+
+jest.mock('@spalx/telemetry-pkg', () => ({ observeWorker: jest.fn() }));
 
 type JobHandler = (job: Job) => Promise<void>;
 type FailedListener = (job?: Partial<Job>, error?: Error) => void;
@@ -45,6 +48,12 @@ describe('BaseWorker - initialize', () => {
     // Assert
     expect(built.name).toBe('TestQueue');
     expect(built.opts).toEqual({ connection: { host: 'bull-db.invalid', port: 6379 }, concurrency: 2 });
+  });
+
+  it('should report the worker to telemetry', () => {
+    const built = start(new TestWorker());
+
+    expect(observeWorker).toHaveBeenCalledWith(built);
   });
 
   it('should build nothing on a second call', () => {

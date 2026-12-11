@@ -1,5 +1,6 @@
 import { Worker, WorkerOptions, Job } from 'bullmq';
 import { logger } from '@spalx/common-loggers-pkg';
+import { observeWorker } from '@spalx/telemetry-pkg';
 import bullDbConnection from '@/config/bull.config';
 
 export abstract class BaseWorker {
@@ -24,6 +25,8 @@ export abstract class BaseWorker {
         ...this.customOptions,
       }
     );
+
+    observeWorker(this._worker);
 
     this._worker.on('failed', (job?: Job, error?: Error) => {
       logger.error(

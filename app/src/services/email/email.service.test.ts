@@ -2,6 +2,7 @@ import { SendEmailDTO } from '@spalx/email-delivery-pkg';
 
 import mailgunStrategy from '@/strategies/email-provider/mailgun.strategy';
 import emailService from './email.service';
+import emailMetrics from '@/common/telemetry/email-metrics';
 
 jest.mock('@/strategies/email-provider/mailgun.strategy', () => ({
   __esModule: true,
@@ -51,5 +52,14 @@ describe('EmailService - sendEmail', () => {
     jest.mocked(mailgunStrategy.sendEmail).mockRejectedValueOnce(error);
 
     await expect(emailService.sendEmail(buildEmail())).rejects.toBe(error);
+  });
+
+  it('should measure the send under its provider', async () => {
+    const measure = jest.spyOn(emailMetrics, 'measure');
+
+    await emailService.sendEmail(buildEmail());
+
+    expect(measure).toHaveBeenCalledWith('mailgun', expect.any(Function));
+    measure.mockRestore();
   });
 });

@@ -1,5 +1,13 @@
+# Docker keeps at most three 50 MB files of a container's output, then deletes the oldest, so logs can't fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 50m
+    max-file: "3"
+
 services:
   email-delivery:
+    logging: *logging
     mem_limit: 1g
     build:
       context: .
@@ -30,6 +38,7 @@ services:
     restart: unless-stopped
 
   email-delivery-bull-db:
+    logging: *logging
     mem_limit: 512m
     image: redis:8.10.3
     command:

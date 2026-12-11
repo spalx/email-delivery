@@ -1,7 +1,10 @@
 import { QueueOptions } from 'bullmq';
+import { observeQueue, observeRedis } from '@spalx/telemetry-pkg';
 
 import { Queue as FakeQueue } from '../../../test/mocks/bullmq';
 import { BaseQueue } from './base.queue';
+
+jest.mock('@spalx/telemetry-pkg', () => ({ observeQueue: jest.fn(), observeRedis: jest.fn() }));
 
 class TestQueue extends BaseQueue {
   constructor(options?: Partial<QueueOptions>) {
@@ -41,6 +44,19 @@ describe('BaseQueue - initialize', () => {
       defaultJobOptions: { attempts: 3 },
       prefix: 'mail',
     });
+  });
+
+  it('should report the queue and its Redis to telemetry', async () => {
+    const queue = new TestQueue();
+    (observeQueue as jest.Mock).mockClear();
+    (observeRedis as jest.Mock).mockClear();
+
+    queue.initialize();
+
+    expect(observeQueue).toHaveBeenCalledWith(queue.queue);
+    expect(observeRedis).toHaveBeenCalledWith('bull', expect.any(Function));
+    const getClient = (observeRedis as jest.Mock).mock.calls[0][1] as () => Promise<string>;
+    await expect(getClient()).resolves.toBe('redis-client');
   });
 
   it('should build nothing on a second call', () => {
