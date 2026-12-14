@@ -20,7 +20,10 @@ const TEST_ENV: Record<string, string> = {
   MAILGUN_USERNAME: 'api',
   KAFKA_PASSWORD: 'test-kafka-password',
   TRANSPORT_PRIVATE_KEY: transportKey.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64'),
-  TRANSPORT_TRUSTED_KEYS: `api-gateway:${transportPublicKey}`,
+  // One test key for every caller, so a test can sign as an allowed service and as one that is not
+  TRANSPORT_TRUSTED_KEYS: ['api-gateway', 'cdr', 'some-service']
+    .map((name) => `${name}:${transportPublicKey}`)
+    .join(','),
 };
 
 for (const [name, value] of Object.entries(TEST_ENV)) {

@@ -32,8 +32,8 @@ describe('transportSigningOptions', () => {
 });
 
 describe('ACTION_CALLERS', () => {
-  it('should allow only api-gateway', () => {
+  it('should allow api-gateway and cdr only', () => {
     // Assert
-    expect(ACTION_CALLERS).toEqual(['api-gateway']);
+    expect(ACTION_CALLERS).toEqual(['api-gateway', 'cdr']);
   });
 });

@@ -1,7 +1,7 @@
 import { HTTPTransportSigningOptions } from '@spalx/http-transport-adapter';
 
-// The only service that sends this service's actions. Any other caller is refused, however it signs.
-export const ACTION_CALLERS = ['api-gateway'];
+// The only services that send this service's actions. Any other caller is refused, however it signs.
+export const ACTION_CALLERS = ['api-gateway', 'cdr'];
 
 // Signs this service's internal calls with its own key and checks who calls it. Refuses to start without either,
 // rather than run every call unchecked.

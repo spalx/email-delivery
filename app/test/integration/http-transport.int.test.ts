@@ -49,8 +49,9 @@ async function waitFor(condition: () => boolean, what: string, timeoutMs = 10_00
 const started: IAppPkg[] = [];
 const closers: (() => Promise<void>)[] = [];
 
-// Starts email-delivery as it runs with PROVIDERS=fake: its HTTP transport, queue, worker and test endpoints.
-async function startFakeService() {
+// Starts email-delivery as it runs with PROVIDERS=fake: its HTTP transport, queue, worker and test endpoints. The
+// test key is trusted for every caller name, so only the action's callers decide who gets through.
+async function startFakeService(callerName = 'api-gateway') {
   const servicePort = await freePort();
   const fakePort = await freePort();
   const env = { PORT: String(servicePort), PROVIDERS: 'fake', FAKE_PROVIDERS_PORT: String(fakePort) };
@@ -104,9 +105,8 @@ async function startFakeService() {
     started.push(server);
   }
 
-  // The service trusts the test key as api-gateway's, the only caller it accepts.
   const caller = new loaded.adapters.HTTPTransportAdapter(0, {
-    serviceName: 'api-gateway',
+    serviceName: callerName,
     privateKey: process.env.TRANSPORT_PRIVATE_KEY ?? '',
   });
   const send = (data: SendEmailDTO): Promise<CorrelatedMessage> =>
@@ -169,6 +169,29 @@ describe('Email with files over the real HTTP transport and queue, into the fake
       )
     );
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('accepts an email from cdr and refuses one from a service that is not a caller', async () => {
+    // Arrange
+    const email: SendEmailDTO = {
+      from: 'noreply@example.test',
+      to: ['user@example.test'],
+      subject: 'Run report',
+      body: '<pre>report</pre>',
+    };
+    const fromCdr = await startFakeService('cdr');
+
+    // Act
+    const reply = await fromCdr.send(email);
+    await waitFor(() => fromCdr.results().length === 1, 'the email to be sent');
+    const refused = await startFakeService('some-service');
+    const refusal = await refused.send(email).catch((error: unknown) => error);
+
+    // Assert
+    expect(reply.isError()).toBe(false);
+    expect(await readOutbox(fromCdr.fakePort)).toHaveLength(1);
+    expect(refusal).toMatchObject({ message: expect.stringContaining('Caller is not allowed to send this action') });
+    expect(await readOutbox(refused.fakePort)).toHaveLength(0);
   });
 
   it('records click tracking and the variables in the outbox', async () => {
